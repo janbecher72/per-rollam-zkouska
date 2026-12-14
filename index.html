@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://ygrdzusavstjxyypzpjx.supabase.co; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Hlasování výboru per rollam</title>
+<style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(inter-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(inter-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(inter-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(inter-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(inter-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{/* Grafika podle www.cstl.cz: písmo Inter, nebeská modř ČSTL, bílá hlavička s logem, modrý přechod v titulu, bílé karty na světle šedém podkladu */
+--sky:#5bc0e9;--sky2:#71d5ff;--accent:#1d7fad;--accent-ink:#ffffff;--accent-soft:#e8f6fc;
+--bg:#f9fafb;--surface:#ffffff;--ink:#111827;--text:#374151;--muted:#6b7280;--line:#e5e7eb;
+--good:#15803d;--good-bg:#dcfce7;--warn:#92400e;--warn-bg:#fef3c7;--crit:#b91c1c;--crit-bg:#fee2e2;
+--font:Inter,"Inter Fallback","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--font);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--font);font-weight:700;line-height:1.2;color:var(--ink);text-wrap:balance;margin:0}
+a{color:var(--accent)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding-left:20px;padding-right:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.strip{background:var(--accent-soft);color:var(--accent);font-size:.8125rem;border-bottom:1px solid #cdeaf7}
+.strip-in{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding-top:6px;padding-bottom:6px}
+.strip b{letter-spacing:.08em;text-transform:uppercase;font-weight:700;font-size:.6875rem;background:var(--accent);color:#fff;border-radius:4px;padding:2px 7px}
+
+.site{background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.site-in{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;min-height:68px;padding-top:10px;padding-bottom:10px}
+.logo{display:block;height:44px;width:auto;max-width:100%}
+.site .me{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.875rem;color:var(--text)}
+.site .me strong{color:var(--ink);font-weight:600}
+#logout{background:var(--sky);color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:600;font-size:.875rem;cursor:pointer}
+#logout:hover{background:var(--accent)}
+
+.hero{background:linear-gradient(to right,var(--sky),var(--sky2));color:#fff}
+.hero .wrap{padding-top:44px;padding-bottom:44px}
+.eyebrow{margin:0 0 8px;color:rgba(255,255,255,.85);font-size:.8125rem;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
+.hero h1{color:#fff;font-size:2.5rem;letter-spacing:-.025em}
+@media (max-width:480px){.hero h1{font-size:1.875rem}.hero .wrap{padding-top:32px;padding-bottom:32px}}
+
+.tabs{background:var(--surface);border-bottom:1px solid var(--line)}
+#nav{display:flex;gap:2px 26px;flex-wrap:wrap}
+#nav a{padding:13px 0 11px;text-decoration:none;color:var(--text);border-bottom:3px solid transparent;font-weight:600;font-size:.9375rem}
+#nav a:hover{color:var(--accent)}
+#nav a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--sky)}
+.count{display:inline-block;min-width:1.6em;padding:0 6px;border-radius:999px;background:var(--sky);color:#fff;font-size:.75rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.count:empty{display:none}
+
+main{padding-top:28px;padding-bottom:64px;display:flex;flex-direction:column;gap:20px}
+#app{display:contents}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.pno{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:.8125rem;font-weight:600}
+.pill::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.open{background:var(--accent-soft);color:var(--accent)}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.crit{background:var(--crit-bg);color:var(--crit)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.plain{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
+.pill.plain::before{display:none}
+.when{margin-left:auto;color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums}
+.card h2{font-size:1.25rem}
+.card h3{font-size:1.0625rem}
+.meta{color:var(--muted);font-size:.875rem;margin:0}
+.label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 -8px}
+.resolution{margin:0;padding:14px 18px;border-left:4px solid var(--sky);border-radius:0 8px 8px 0;background:var(--accent-soft);color:var(--ink);font-size:1.0625rem;font-weight:500;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.rationale{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:65ch;font-size:.9375rem}
+.rationale strong{color:var(--ink)}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tally div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.8125rem;color:var(--muted);background:var(--bg)}
+.tally b{display:block;font-size:1.5rem;line-height:1.2;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+@media (max-width:480px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.barwrap{position:relative;padding:4px 0 22px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.bar .a,.sw.a{background:var(--good)}
+.bar .n,.sw.n{background:var(--crit)}
+.bar .z,.sw.z{background:#94a3b8}
+.sw.e{background:var(--line)}
+.mark{position:absolute;left:50%;top:0;height:20px;border-left:2px solid var(--ink)}
+.marklabel{position:absolute;left:50%;top:22px;transform:translateX(-50%);font-size:.75rem;color:var(--muted);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:.8125rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px}
+.verdict{margin:0;font-size:.9375rem;max-width:70ch;color:var(--ink)}
+.votebox{border:1px solid #cdeaf7;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--accent-soft)}
+.votebox h3{font-size:.9375rem;font-weight:600}
+.votebox p{margin:0}
+.choices,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:8px 16px;font-weight:600;font-size:.9375rem;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--sky);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#176b92;border-color:#176b92;color:#fff}
+.btn.big{padding:10px 22px;font-size:1.0625rem;font-weight:700;min-width:120px;border-width:2px}
+.btn.yes{border-color:var(--good);color:var(--good)}
+.btn.yes:hover{background:var(--good-bg);color:var(--good)}
+.btn.no{border-color:var(--crit);color:var(--crit)}
+.btn.no:hover{background:var(--crit-bg);color:var(--crit)}
+.btn.small{padding:4px 10px;font-size:.875rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.hint{color:var(--muted);font-size:.875rem;margin:0;max-width:70ch}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700}
+td{color:var(--ink)}
+td.t{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.v-ano{color:var(--good)!important;font-weight:700}
+.v-ne{color:var(--crit)!important;font-weight:700}
+.v-zdrzel{color:var(--ink);font-weight:700}
+.v-none{color:var(--muted)!important}
+.sub{display:block;color:var(--accent);font-size:.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.recips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:.875rem;overflow-wrap:anywhere}
+.recips span{color:var(--muted)}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+summary:hover{color:var(--accent)}
+details>*:not(summary){margin-top:10px}
+.minutes{display:block;width:100%;min-height:12.5em;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;font:400 .9375rem/1.5 var(--font);resize:vertical}
+.log{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:.875rem}
+.log time{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:8px;white-space:nowrap}
+.note{margin:0;border-radius:8px;padding:12px 16px;font-size:.9375rem;border:1px solid var(--line);background:var(--surface)}
+.note.ok{background:var(--good-bg);color:var(--good);border-color:transparent}
+.note.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.note.err{background:var(--crit-bg);color:var(--crit);border-color:transparent}
+form{display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>label{font-weight:600;font-size:.9375rem;color:var(--ink)}
+.field input[type=text],.field input[type=date],.field input[type=time],.field textarea,.linkbox{border:1px solid #d1d5db;border-radius:6px;padding:9px 12px;background:var(--surface);width:100%;color:var(--ink)}
+.field input:focus,.field textarea:focus{border-color:var(--sky);outline:2px solid #bfe7f7;outline-offset:0}
+.field textarea{min-height:7em;resize:vertical}
+.field .err{color:var(--crit);font-size:.875rem;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px);gap:12px}
+.linkbox{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8125rem}
+.rules ol,.rules ul{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;max-width:68ch}
+.rules li::marker{color:var(--accent);font-weight:700}
+.rules table{max-width:420px}
+.rules td:first-child,.rules td:last-child{font-variant-numeric:tabular-nums}
+.foot{background:var(--sky);color:#fff;font-size:.8125rem}
+.foot .wrap{padding-top:14px;padding-bottom:14px}
+</style>
+</head>
+<body>
+
+<div class="strip"><div class="wrap strip-in">
+  <b>Zkušební provoz</b>
+  <span>Aplikace se zkouší. O tom, kdy v ní začne výbor hlasovat závazně, rozhodne výbor.</span>
+</div></div>
+
+<header class="site"><div class="wrap site-in">
+  <img class="logo" src="logo-cstl.jpg" alt="Česká společnost tělovýchovného lékařství" width="210" height="44">
+  <span class="me" id="me-box" hidden>Přihlášen(a): <strong id="me-name"></strong> <button type="button" id="logout">Odhlásit</button></span>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <p class="eyebrow">ČSTL · Výbor společnosti</p>
+  <h1>Hlasování per rollam</h1>
+</div></section>
+
+<div class="tabs" id="tabs"><div class="wrap">
+  <nav id="nav" aria-label="Části aplikace" hidden>
+    <a href="#probihajici" data-view="probihajici">Probíhající <span class="count" id="c-open"></span></a>
+    <a href="#uzavrena" data-view="uzavrena">Uzavřená</a>
+    <a href="#do-zapisu" data-view="do-zapisu">Do zápisu <span class="count" id="c-min"></span></a>
+    <a href="#novy-navrh" data-view="novy-navrh" id="nav-new">Nový návrh</a>
+    <a href="#pravidla" data-view="pravidla">Pravidla</a>
+    <a href="#sprava" data-view="sprava" id="nav-admin" hidden>Správa</a>
+  </nav>
+</div></div>
+
+<main class="wrap">
+  <div id="app"><p class="meta">Načítám…</p></div>
+  <noscript><p class="note err">Aplikace potřebuje zapnutý JavaScript.</p></noscript>
+
+  <section id="pravidla-static" class="card rules" hidden>
+    <h2>Pravidla, podle kterých aplikace počítá</h2>
+    <ol>
+      <li>Návrh podává kterýkoli člen výboru. Musí obsahovat doslovné znění usnesení a lhůtu. Bez nich jej aplikace nepřijme. Po zahájení hlasování už znění ani lhůtu změnit nejde.</li>
+      <li>Hlasuje se ano, ne, nebo zdržuji se. Odevzdaný hlas nelze změnit.</li>
+      <li>Hlasy jsou jmenovité a členové výboru je vidí průběžně.</li>
+      <li>Hlasování končí uplynutím lhůty, nebo dříve, jakmile hlasovali všichni členové výboru. Minimální lhůta stanovena není, obvyklý je týden.</li>
+      <li>Přítomen je jen ten, kdo odevzdal hlas, včetně hlasu „zdržuji se“. Kdo se nevyjádří, přítomen není.</li>
+      <li>Výbor je usnášeníschopný, hlasuje-li nadpoloviční většina všech členů.</li>
+      <li>Usnesení je přijato, hlasuje-li pro ně nadpoloviční většina přítomných.</li>
+      <li>Výsledek se zapíše do zápisu z nejbližšího zasedání výboru. Text připraví aplikace.</li>
+      <li>Kontrolní komise nahlíží na vyžádání. Odkaz pro nahlížení vydává předseda ve Správě.</li>
+    </ol>
+    <h3>Kolik hlasů je třeba při <span id="r-n">9</span> členech výboru</h3>
+    <p class="hint">K usnášeníschopnosti musí hlasovat nejméně <strong id="r-q">5</strong> z nich. Hlas „zdržuji se“ zvyšuje počet přítomných, a tím i počet hlasů „ano“ potřebných k přijetí.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Hlasuje členů</th><th>K přijetí nejméně hlasů „ano“</th></tr></thead>
+      <tbody id="r-rows"></tbody>
+    </table></div>
+    <h3>Jak funguje zkušební provoz</h3>
+    <ul>
+      <li>Přihlašujete se osobním odkazem. Odkaz je jako klíč: nikomu jej nepřeposílejte. Při ztrátě Vám předseda vydá nový a starý přestane platit.</li>
+      <li>Pravidla hlídá server. Hlas, znění návrhu, lhůtu ani záznam hlasování nelze dodatečně změnit ani smazat.</li>
+      <li>Aplikace zatím neposílá e‑maily. Navrhovatel dá členům výboru vědět sám; adresy si zkopíruje u hlasování v oddíle Oznámení.</li>
+      <li>Data jsou uložena v databázi v Evropské unii (Frankfurt).</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">Česká společnost tělovýchovného lékařství · rozhodování výboru mimo zasedání</div></footer>
+
+<script>
+(function(){
+'use strict';
+const API='https://ygrdzusavstjxyypzpjx.supabase.co/rest/v1/rpc/';
+const API_KEY='sb_publishable_aCVAiohYx8fSAzxf8sZ_cA_tGaumf9R'; /* veřejný klíč; přístup k datům dává až osobní odkaz */
+const TOKEN_KEY='perrollam-osobni-odkaz';
+
+/* LOGIC-START */
+const CHOICE_LABEL={ano:'Ano',ne:'Ne',zdrzel:'Zdržuji se'};
+function pad2(n){return (n<10?'0':'')+n;}
+function fmtD(ms){const d=new Date(ms);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear();}
+function fmtDT(ms){const d=new Date(ms);return fmtD(ms)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());}
+function isoDate(ms){const d=new Date(ms);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function nameOf(p,id){const m=p.electorate.find(function(x){return x.id===id;});return m?m.name:'(neznámý)';}
+function extractToken(text){const m=/[0-9a-f]{64}/i.exec(String(text||''));return m?m[0].toLowerCase():'';}
+
+/* Vyhodnocení pro zobrazení (závazně je počítá server): přítomen = odevzdal hlas;
+   usnášeníschopnost = přítomných > polovina všech; přijato = ano > polovina přítomných. */
+function tally(p){
+  const c={ano:0,ne:0,zdrzel:0};
+  p.votes.forEach(function(v){c[v.choice]++;});
+  const n=p.electorate.length,present=c.ano+c.ne+c.zdrzel;
+  const quorumNeed=Math.floor(n/2)+1;
+  const quorate=present>=quorumNeed;
+  const majorityNeed=Math.floor(present/2)+1;
+  const adopted=quorate&&c.ano>=majorityNeed;
+  return {ano:c.ano,ne:c.ne,zdrzel:c.zdrzel,n:n,present:present,missing:n-present,quorumNeed:quorumNeed,quorate:quorate,majorityNeed:majorityNeed,adopted:adopted};
+}
+function computedOutcome(p){const t=tally(p);if(!t.quorate)return 'neplatne';return t.adopted?'prijato':'neprijato';}
+function outcome(p){return (p.status==='closed'&&p.outcome)?p.outcome:computedOutcome(p);}
+function outcomeSentence(p){
+  const o=outcome(p);
+  if(o==='prijato')return 'usnesení bylo přijato.';
+  if(o==='neprijato')return 'usnesení nebylo přijato.';
+  return 'hlasování je neplatné, výbor nebyl usnášeníschopný; usnesení nebylo přijato.';
+}
+function validateProposal(inp,now,nextMeetingMs){
+  const errors={},warnings=[];
+  if(!inp.title||!inp.title.trim())errors.title='Uveďte název návrhu.';
+  if(!inp.resolution||inp.resolution.trim().length<10)errors.resolution='Uveďte doslovné znění usnesení, o kterém se hlasuje.';
+  if(typeof inp.deadline!=='number'||isNaN(inp.deadline))errors.deadline='Uveďte datum a čas konce lhůty.';
+  else if(inp.deadline<=now)errors.deadline='Lhůta musí končit v budoucnosti.';
+  else{
+    if(inp.deadline-now<24*3600*1000)warnings.push('Lhůta je kratší než 24 hodin. Zvažte, zda je přiměřená.');
+    if(nextMeetingMs&&nextMeetingMs>now&&inp.deadline>=nextMeetingMs)warnings.push('Lhůta končí až po nejbližším zasedání výboru ('+fmtD(nextMeetingMs)+'). Zvažte projednání přímo na zasedání.');
+  }
+  return {errors:errors,warnings:warnings,ok:Object.keys(errors).length===0};
+}
+function namesBy(p,choice){return p.votes.filter(function(v){return v.choice===choice;}).map(function(v){return nameOf(p,v.memberId);});}
+function nonVoters(p){return p.electorate.filter(function(m){return !p.votes.some(function(v){return v.memberId===m.id;});}).map(function(m){return m.name;});}
+function listOrNone(a){return a.length?a.join('; '):'nikdo';}
+function minutesText(p){
+  const t=tally(p),L=[];
+  L.push('Usnesení per rollam '+p.no+': '+p.title);
+  L.push('Navrhovatel: '+p.proposerName);
+  L.push('Znění usnesení: „'+p.resolution+'“');
+  L.push('Hlasování: od '+fmtDT(p.openedAt)+' do '+fmtDT(p.closedAt)+(p.closeReason==='all'?' (ukončeno před uplynutím lhůty, hlasovali všichni členové výboru)':' (uplynula lhůta)')+'.');
+  L.push('Hlasovalo '+t.present+' z '+t.n+' členů výboru; výbor '+(t.quorate?'byl':'nebyl')+' usnášeníschopný.');
+  L.push('Pro: '+t.ano+' ('+listOrNone(namesBy(p,'ano'))+'); proti: '+t.ne+' ('+listOrNone(namesBy(p,'ne'))+'); zdržel se: '+t.zdrzel+' ('+listOrNone(namesBy(p,'zdrzel'))+'); nehlasovali: '+t.missing+' ('+listOrNone(nonVoters(p))+').');
+  L.push('Výsledek: '+outcomeSentence(p));
+  return L.join('\n');
+}
+function fullRecord(p){
+  const L=[];
+  if(p.status==='closed')L.push(minutesText(p));
+  else{L.push('Návrh per rollam '+p.no+': '+p.title);L.push('Navrhovatel: '+p.proposerName);L.push('Znění usnesení: „'+p.resolution+'“');L.push('Lhůta do '+fmtDT(p.deadline)+'. Hlasování probíhá.');}
+  if(p.rationale){L.push('');L.push('Zdůvodnění a podklady: '+p.rationale);}
+  L.push('');L.push('Záznam hlasování:');
+  p.log.forEach(function(e){L.push(fmtDT(e.at)+'  '+e.text);});
+  return L.join('\n');
+}
+/* LOGIC-END */
+
+/* ---------- stav ---------- */
+let token=null,state=null,offset=0,view='probihajici',lastSig='',netError='',loginMsg=null;
+const ui={pending:null,flash:null,newLink:null,ask:null};
+const openDetails=new Set();
+const app=document.getElementById('app');
+const rulesEl=document.getElementById('pravidla-static');
+const VIEWS=['probihajici','uzavrena','do-zapisu','novy-navrh','pravidla','sprava'];
+
+function h(tag,attrs){
+  const el=document.createElement(tag);
+  if(attrs)for(const k in attrs){
+    const v=attrs[k];
+    if(v==null||v===false)continue;
+    if(k==='class')el.className=v;
+    else if(k.slice(0,2)==='on')el.addEventListener(k.slice(2),v);
+    else if(v===true)el.setAttribute(k,'');
+    else el.setAttribute(k,v);
+  }
+  for(let i=2;i<arguments.length;i++)addKid(el,arguments[i]);
+  return el;
+}
+function addKid(el,kid){
+  if(kid==null||kid===false)return;
+  if(Array.isArray(kid)){kid.forEach(function(k){addKid(el,k);});return;}
+  el.appendChild(kid.nodeType?kid:document.createTextNode(String(kid)));
+}
+function now(){return Date.now()+offset;}
+function isObserver(){return state.me.kind!=='member';}
+function remaining(deadline,t){
+  if(deadline<=t)return 'lhůta uplynula';
+  let s=Math.floor((deadline-t)/1000);
+  const d=Math.floor(s/86400);s-=d*86400;
+  const hh=Math.floor(s/3600);s-=hh*3600;
+  const m=Math.floor(s/60);
+  if(d>0)return 'zbývá '+d+' d '+hh+' h';
+  if(hh>0)return 'zbývá '+hh+' h '+m+' min';
+  return 'zbývá '+Math.max(1,m)+' min';
+}
+function go(v){if(location.hash==='#'+v)render();else location.hash=v;}
+/* Hlášení zůstává vidět i při překreslení daty ze serveru; mizí po 20 s nebo při přechodu jinam. */
+function flash(text,kind){ui.flash={text:text,kind:kind||'ok',at:Date.now(),fresh:true};}
+function linkFor(t){return location.origin+location.pathname+'#k='+t;}
+
+/* ---------- osobní odkaz a spojení se serverem ---------- */
+function storeToken(t){token=t;try{localStorage.setItem(TOKEN_KEY,t);}catch(e){}}
+function readToken(){
+  const m=/[#&]k=([0-9a-f]{64})/i.exec(location.hash||'');
+  if(m){
+    storeToken(m[1].toLowerCase());
+    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+    return;
+  }
+  if(!token){try{token=localStorage.getItem(TOKEN_KEY);}catch(e){token=null;}}
+}
+function logout(msg,kind){
+  token=null;state=null;lastSig='';ui.pending=null;ui.newLink=null;ui.ask=null;
+  try{localStorage.removeItem(TOKEN_KEY);}catch(e){}
+  loginMsg=msg?{text:msg,kind:kind||'err'}:null;
+  render();
+}
+async function rpc(fn,args){
+  let res;
+  try{res=await fetch(API+fn,{method:'POST',headers:{'apikey':API_KEY,'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store'});}
+  catch(e){const err=new Error('Spojení se serverem selhalo. Zkontrolujte připojení a zkuste to znovu.');err.network=true;throw err;}
+  let body=null;
+  try{body=await res.json();}catch(e){}
+  if(!res.ok){
+    const err=new Error((body&&body.message)||('Server odpověděl chybou '+res.status+'.'));
+    err.auth=!!(body&&body.hint==='auth');
+    throw err;
+  }
+  return body;
+}
+/* Načte stav ze serveru. Vrací true, pokud se data změnila. */
+let reqSeq=0,appliedSeq=0;
+async function refresh(){
+  if(!token)return false;
+  const my=++reqSeq;
+  try{
+    const s=await rpc('pr_state',{p_token:token});
+    if(my<appliedSeq)return false; /* mezitím dorazila novější odpověď */
+    appliedSeq=my;
+    offset=s.serverTime-Date.now();netError='';
+    const sig=JSON.stringify([s.me,s.nextMeeting,s.members,s.accounts,s.proposals]);
+    const changed=sig!==lastSig||!state;
+    state=s;lastSig=sig;
+    return changed;
+  }catch(e){
+    if(e.auth){logout('Osobní odkaz není platný. Požádejte předsedu výboru o nový.');return false;}
+    const had=netError;netError=e.message;
+    return had!==netError;
+  }
+}
+/* Provede akci na serveru, pak znovu načte stav. Chybu ukáže jako hlášení. */
+async function act(btn,fn){
+  let label='';
+  if(btn){label=btn.textContent;btn.disabled=true;btn.textContent='Odesílám…';}
+  try{await fn();}
+  catch(e){
+    if(e.auth){logout('Osobní odkaz není platný. Požádejte předsedu výboru o nový.');return;}
+    flash(e.message,'err');
+  }
+  await refresh();
+  if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=label;}
+  render();
+}
+
+/* ---------- společné bloky karet ---------- */
+function resultPill(p){
+  const o=outcome(p);
+  if(o==='prijato')return h('span',{class:'pill good'},'Přijato');
+  if(o==='neprijato')return h('span',{class:'pill crit'},'Nepřijato');
+  return h('span',{class:'pill warn'},'Neplatné, výbor nebyl usnášeníschopný');
+}
+function det(key,summary){
+  const d=h('details',{'data-key':key},h('summary',null,summary));
+  if(openDetails.has(key))d.open=true;
+  d.addEventListener('toggle',function(){if(d.open)openDetails.add(key);else openDetails.delete(key);});
+  for(let i=2;i<arguments.length;i++)addKid(d,arguments[i]);
+  return d;
+}
+function resolutionBlock(p){
+  return [h('p',{class:'label'},'Znění usnesení'),h('blockquote',{class:'resolution'},p.resolution),
+    p.rationale?h('p',{class:'rationale'},h('strong',null,'Zdůvodnění a podklady: '),p.rationale):null];
+}
+function tallyBlock(t){
+  const pct=function(k){return (t.n?k/t.n*100:0)+'%';};
+  return [
+    h('div',{class:'tally'},
+      h('div',null,h('b',null,t.present+' z '+t.n),'hlasovalo'),
+      h('div',null,h('b',null,String(t.ano)),'pro'),
+      h('div',null,h('b',null,String(t.ne)),'proti'),
+      h('div',null,h('b',null,String(t.zdrzel)),'zdržel se')),
+    h('div',{class:'barwrap'},
+      h('div',{class:'bar',role:'img','aria-label':'Pro '+t.ano+', proti '+t.ne+', zdržel se '+t.zdrzel+', nehlasovalo '+t.missing+' z '+t.n+'.'},
+        h('i',{class:'a',style:'width:'+pct(t.ano)}),h('i',{class:'n',style:'width:'+pct(t.ne)}),h('i',{class:'z',style:'width:'+pct(t.zdrzel)})),
+      h('span',{class:'mark','aria-hidden':'true'}),
+      h('span',{class:'marklabel'},'hranice usnášeníschopnosti: více než polovina')),
+    h('p',{class:'legend'},
+      h('span',null,h('i',{class:'sw a'}),'pro'),h('span',null,h('i',{class:'sw n'}),'proti'),
+      h('span',null,h('i',{class:'sw z'}),'zdržel se'),h('span',null,h('i',{class:'sw e'}),'nehlasoval'))
+  ];
+}
+function interimText(t){
+  if(!t.quorate)return 'Výbor zatím není usnášeníschopný. Hlasovalo '+t.present+' z '+t.n+', potřeba je nejméně '+t.quorumNeed+'.';
+  if(t.adopted)return 'Výbor je usnášeníschopný. Při současné účasti by usnesení bylo přijato: pro '+t.ano+', potřeba nejméně '+t.majorityNeed+'.';
+  return 'Výbor je usnášeníschopný. Při současné účasti by usnesení přijato nebylo: pro '+t.ano+', potřeba nejméně '+t.majorityNeed+'.';
+}
+function finalText(p,t){
+  if(!t.quorate)return 'Hlasovalo '+t.present+' z '+t.n+' členů, k usnášeníschopnosti bylo potřeba nejméně '+t.quorumNeed+'. Hlasování je neplatné a usnesení nebylo přijato.';
+  return 'Hlasovalo '+t.present+' z '+t.n+' členů, výbor byl usnášeníschopný. Pro '+t.ano+' z '+t.present+' přítomných, potřeba nejméně '+t.majorityNeed+': '+outcomeSentence(p);
+}
+function votesTable(p){
+  const open=p.status==='open';
+  const rows=p.electorate.map(function(m){
+    const v=p.votes.find(function(x){return x.memberId===m.id;});
+    return h('tr',null,h('td',null,m.name,m.role?h('span',{class:'sub'},m.role):null),
+      v?h('td',{class:'v-'+v.choice},CHOICE_LABEL[v.choice]):h('td',{class:'v-none'},open?'zatím nehlasoval(a)':'nehlasoval(a)'),
+      h('td',{class:'t'},v?fmtDT(v.at):''));
+  });
+  return h('div',{class:'tablewrap'},h('table',null,
+    h('thead',null,h('tr',null,h('th',null,'Člen výboru'),h('th',null,'Hlas'),h('th',null,'Odevzdán'))),
+    h('tbody',null,rows)));
+}
+function copyBtn(label,getText){
+  const b=h('button',{class:'btn',type:'button'},label);
+  b.addEventListener('click',function(){
+    const done=function(msg){b.textContent=msg;setTimeout(function(){b.textContent=label;},2200);};
+    try{navigator.clipboard.writeText(getText()).then(function(){done('Zkopírováno');},function(){done('Nelze kopírovat, označte text ručně');});}
+    catch(e){done('Nelze kopírovat, označte text ručně');}
+  });
+  return b;
+}
+function minutesArea(p){
+  const ta=h('textarea',{class:'minutes',readonly:true,id:'min-'+p.id,'aria-label':'Text do zápisu, '+p.no});
+  ta.value=minutesText(p);
+  return ta;
+}
+function recipientsBlock(p){
+  const list=p.electorate.map(function(m){
+    const cur=state.members.find(function(x){return x.id===m.id;});
+    return {name:m.name,email:(cur&&cur.email)||''};
+  });
+  const withMail=list.filter(function(m){return m.email;}),without=list.filter(function(m){return !m.email;});
+  if(!withMail.length)return null;
+  return det(p.id+':mail','Oznámení členům výboru',
+    h('p',{class:'hint'},'Aplikace e‑maily neposílá. Adresy si zkopírujte a dejte členům výboru vědět sami.'),
+    h('ul',{class:'recips'},withMail.map(function(m){return h('li',null,m.name+' ',h('span',null,m.email));})),
+    without.length?h('p',{class:'note warn'},'Chybí e‑mailová adresa: '+without.map(function(m){return m.name;}).join('; ')):null,
+    h('div',{class:'row'},copyBtn('Kopírovat adresy',function(){return withMail.map(function(m){return m.email;}).join('; ');})));
+}
+
+/* ---------- Probíhající ---------- */
+function voteBox(p){
+  const box=h('div',{class:'votebox'});
+  if(isObserver()){box.appendChild(h('p',{class:'meta'},'Kontrolní komise do hlasování jen nahlíží.'));return box;}
+  const m=state.me;
+  box.appendChild(h('h3',null,'Váš hlas: '+m.name));
+  if(!p.electorate.some(function(x){return x.id===m.id;})){
+    box.appendChild(h('p',{class:'meta'},'Při podání návrhu jste nebyl(a) členem výboru, proto v tomto hlasování nehlasujete.'));return box;
+  }
+  const mine=p.votes.find(function(v){return v.memberId===m.id;});
+  if(mine){
+    box.appendChild(h('p',null,'Hlasoval(a) jste ',h('strong',{class:'v-'+mine.choice},CHOICE_LABEL[mine.choice]),' dne '+fmtDT(mine.at)+'. Odevzdaný hlas nelze změnit.'));
+    return box;
+  }
+  if(ui.pending&&ui.pending.pid===p.id){
+    const ch=ui.pending.choice;
+    box.appendChild(h('p',null,'Chystáte se hlasovat ',h('strong',{class:'v-'+ch},CHOICE_LABEL[ch]),'. Odevzdaný hlas nelze změnit.'));
+    const send=h('button',{class:'btn primary',type:'button',id:'confirm-'+p.id},'Odevzdat hlas');
+    send.addEventListener('click',function(){
+      act(send,async function(){
+        ui.pending=null;
+        const r=await rpc('pr_vote',{p_token:token,p_proposal:p.id,p_choice:ch});
+        if(!r.ok)flash(r.reason,'err');
+        else if(r.closed)flash('Hlas byl odevzdán. Hlasovali všichni členové výboru, hlasování '+p.no+' je uzavřeno. Výsledek je v části Uzavřená.');
+        else flash('Hlas byl odevzdán.');
+      });
+    });
+    box.appendChild(h('div',{class:'choices'},send,
+      h('button',{class:'btn',type:'button',onclick:function(){ui.pending=null;render();}},'Zpět')));
+    return box;
+  }
+  const pick=function(ch){return function(){ui.pending={pid:p.id,choice:ch};render();const c=document.getElementById('confirm-'+p.id);if(c)c.focus();};};
+  box.appendChild(h('div',{class:'choices'},
+    h('button',{class:'btn big yes',type:'button',onclick:pick('ano')},'Ano'),
+    h('button',{class:'btn big no',type:'button',onclick:pick('ne')},'Ne'),
+    h('button',{class:'btn big',type:'button',onclick:pick('zdrzel')},'Zdržuji se')));
+  box.appendChild(h('p',{class:'hint'},'Kdo nehlasuje, nepočítá se mezi přítomné. Hlas „zdržuji se“ se mezi přítomné počítá.'));
+  return box;
+}
+function cardOpen(p){
+  const t=tally(p),tn=now();
+  return h('article',{class:'card'},
+    h('div',{class:'card-head'},
+      h('span',{class:'pno'},p.no),h('span',{class:'pill open'},'Probíhá'),
+      h('span',{class:'when'},h('span',{'data-deadline':String(p.deadline)},remaining(p.deadline,tn)),' · lhůta do '+fmtDT(p.deadline))),
+    h('h2',null,p.title),
+    h('p',{class:'meta'},'Navrhl(a) '+p.proposerName+' · zahájeno '+fmtDT(p.openedAt)),
+    resolutionBlock(p),
+    tallyBlock(t),
+    h('p',{class:'verdict'},interimText(t)),
+    voteBox(p),
+    votesTable(p),
+    recipientsBlock(p));
+}
+function viewOpen(){
+  const list=state.proposals.filter(function(p){return p.status==='open';}).sort(function(a,b){return a.deadline-b.deadline;});
+  if(!list.length){
+    app.appendChild(h('div',{class:'card'},h('p',{class:'meta'},'Právě neprobíhá žádné hlasování.'),
+      isObserver()?null:h('div',{class:'row'},h('a',{class:'btn primary',href:'#novy-navrh'},'Podat návrh'))));
+    return;
+  }
+  list.forEach(function(p){app.appendChild(cardOpen(p));});
+}
+
+/* ---------- Uzavřená ---------- */
+function cardClosed(p){
+  const t=tally(p);
+  return h('article',{class:'card'},
+    h('div',{class:'card-head'},
+      h('span',{class:'pno'},p.no),resultPill(p),
+      h('span',{class:'pill plain'},p.recordedAt?'v zápisu od '+fmtD(p.recordedAt):'čeká na zápis'),
+      h('span',{class:'when'},'uzavřeno '+fmtDT(p.closedAt))),
+    h('h2',null,p.title),
+    h('p',{class:'meta'},'Navrhl(a) '+p.proposerName+' · zahájeno '+fmtDT(p.openedAt)+' · '+(p.closeReason==='all'?'ukončeno předčasně, hlasovali všichni':'uplynula lhůta')),
+    resolutionBlock(p),
+    tallyBlock(t),
+    h('p',{class:'verdict'},finalText(p,t)),
+    det(p.id+':votes','Hlasy členů',votesTable(p)),
+    det(p.id+':min','Text do zápisu',minutesArea(p),h('div',{class:'row'},copyBtn('Kopírovat text',function(){return minutesText(p);}))),
+    det(p.id+':log','Záznam hlasování',
+      h('ul',{class:'log'},p.log.map(function(e){return h('li',null,h('time',null,fmtDT(e.at)),e.text);})),
+      h('div',{class:'row'},copyBtn('Kopírovat úplný záznam',function(){return fullRecord(p);}))));
+}
+function viewClosed(){
+  const list=state.proposals.filter(function(p){return p.status==='closed';}).sort(function(a,b){return b.closedAt-a.closedAt;});
+  if(!list.length){app.appendChild(h('div',{class:'card'},h('p',{class:'meta'},'Zatím nebylo uzavřeno žádné hlasování.')));return;}
+  list.forEach(function(p){app.appendChild(cardClosed(p));});
+}
+
+/* ---------- Do zápisu ---------- */
+function nextMeetingMs(){return state.nextMeeting?new Date(state.nextMeeting+'T00:00').getTime():0;}
+function viewMinutes(){
+  const list=state.proposals.filter(function(p){return p.status==='closed'&&!p.recordedAt;}).sort(function(a,b){return a.closedAt-b.closedAt;});
+  const nm=nextMeetingMs();
+  app.appendChild(h('p',{class:'note'},'Výsledek každého hlasování per rollam se zapisuje do zápisu z nejbližšího zasedání výboru.'+(nm&&nm>now()-86400000?' Nejbližší zasedání: '+fmtD(nm)+'.':'')));
+  if(!list.length){app.appendChild(h('div',{class:'card'},h('p',{class:'meta'},'Všechna uzavřená hlasování jsou zapsána.')));return;}
+  if(list.length>1)app.appendChild(h('div',{class:'row'},copyBtn('Kopírovat všechny texty najednou',function(){return list.map(function(p){return minutesText(p);}).join('\n\n');})));
+  list.forEach(function(p){
+    let mark=null;
+    if(!isObserver()){
+      mark=h('button',{class:'btn primary',type:'button'},'Označit jako zapsané');
+      mark.addEventListener('click',function(){
+        act(mark,async function(){
+          const r=await rpc('pr_mark_recorded',{p_token:token,p_proposal:p.id});
+          if(r.ok)flash('Hlasování '+p.no+' je označeno jako zapsané.');else flash(r.reason,'err');
+        });
+      });
+    }
+    app.appendChild(h('article',{class:'card'},
+      h('div',{class:'card-head'},h('span',{class:'pno'},p.no),resultPill(p),h('span',{class:'when'},'uzavřeno '+fmtDT(p.closedAt))),
+      h('h2',null,p.title),
+      minutesArea(p),
+      h('div',{class:'row'},copyBtn('Kopírovat text',function(){return minutesText(p);}),mark)));
+  });
+}
+
+/* ---------- Nový návrh ---------- */
+function viewNew(){
+  if(isObserver()){app.appendChild(h('div',{class:'card'},h('p',{class:'meta'},'Kontrolní komise jen nahlíží. Návrh může podat člen výboru.')));return;}
+  const t0=now();
+  const fTitle=h('input',{type:'text',id:'f-title',maxlength:'140',autocomplete:'off'});
+  const fRes=h('textarea',{id:'f-resolution',placeholder:'Výbor schvaluje …',maxlength:'5000'});
+  const fRat=h('textarea',{id:'f-rationale',maxlength:'5000'});
+  const fDate=h('input',{type:'date',id:'f-date',value:isoDate(t0+7*86400000)});
+  const fTime=h('input',{type:'time',id:'f-time',value:'23:59'});
+  const eTitle=h('p',{class:'err',id:'e-title',hidden:true}),eRes=h('p',{class:'err',id:'e-resolution',hidden:true}),eDl=h('p',{class:'err',id:'e-deadline',hidden:true});
+  const warnBox=h('div',{id:'f-warn'});
+  const read=function(){
+    return {title:fTitle.value,resolution:fRes.value,rationale:fRat.value,deadline:new Date(fDate.value+'T'+(fTime.value||'23:59')).getTime()};
+  };
+  const showWarn=function(){
+    const r=validateProposal(read(),now(),nextMeetingMs());
+    warnBox.textContent='';
+    r.warnings.forEach(function(w){warnBox.appendChild(h('p',{class:'note warn'},w));});
+  };
+  fDate.addEventListener('change',showWarn);fTime.addEventListener('change',showWarn);
+  const setErr=function(el,msg){el.textContent=msg||'';el.hidden=!msg;};
+  const submit=h('button',{class:'btn primary',type:'submit'},'Zahájit hlasování');
+  const form=h('form',{novalidate:true},
+    h('div',{class:'field'},h('label',{for:'f-title'},'Název návrhu'),fTitle,eTitle),
+    h('div',{class:'field'},h('label',{for:'f-resolution'},'Doslovné znění usnesení'),
+      h('p',{class:'hint'},'Formulujte tak, aby šlo hlasovat ano, ne, nebo zdržuji se. Po zahájení hlasování už znění ani lhůtu změnit nejde.'),fRes,eRes),
+    h('div',{class:'field'},h('label',{for:'f-rationale'},'Zdůvodnění a podklady (nepovinné)'),fRat),
+    h('div',{class:'field'},h('label',{for:'f-date'},'Lhůta pro hlasování'),
+      h('p',{class:'hint'},'Minimální lhůta stanovena není, obvyklý je týden.'),
+      h('div',{class:'two'},fDate,h('div',null,h('label',{for:'f-time',class:'hint'},'Čas '),fTime)),eDl),
+    warnBox,
+    h('div',{class:'row'},submit));
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    const inp=read();
+    const r=validateProposal(inp,now(),nextMeetingMs());
+    setErr(eTitle,r.errors.title);setErr(eRes,r.errors.resolution);setErr(eDl,r.errors.deadline);
+    if(!r.ok){(r.errors.title?fTitle:r.errors.resolution?fRes:fDate).focus();return;}
+    submit.disabled=true;submit.textContent='Odesílám…';
+    rpc('pr_propose',{p_token:token,p_title:inp.title,p_resolution:inp.resolution,p_rationale:inp.rationale,p_deadline:new Date(inp.deadline).toISOString()})
+      .then(async function(res){
+        await refresh();
+        flash('Hlasování '+res.no+' bylo zahájeno. Aplikace e‑maily neposílá: dejte členům výboru vědět sami, adresy zkopírujete u hlasování v oddíle Oznámení.');
+        go('probihajici');
+      },function(e){
+        if(e.auth){logout('Osobní odkaz není platný. Požádejte předsedu výboru o nový.');return;}
+        submit.disabled=false;submit.textContent='Zahájit hlasování';
+        warnBox.textContent='';warnBox.appendChild(h('p',{class:'note err',role:'alert'},e.message));
+      });
+  });
+  app.appendChild(h('div',{class:'card'},
+    h('h2',null,'Nový návrh usnesení'),
+    h('p',{class:'meta'},'Navrhovatel: '+state.me.name+' · hlasovat bude '+state.members.length+' členů výboru'),
+    form));
+  showWarn();
+}
+
+/* ---------- Pravidla ---------- */
+function fillRules(){
+  const n=state.members.length,q=Math.floor(n/2)+1;
+  document.getElementById('r-n').textContent=String(n);
+  document.getElementById('r-q').textContent=String(q);
+  const tb=document.getElementById('r-rows');tb.textContent='';
+  for(let k=q;k<=n;k++)tb.appendChild(h('tr',null,h('td',null,String(k)),h('td',null,String(Math.floor(k/2)+1))));
+}
+
+/* ---------- Správa (jen správce) ---------- */
+function viewAdmin(){
+  if(!state.me.isAdmin){app.appendChild(h('div',{class:'card'},h('p',{class:'meta'},'Tato část je jen pro správce.')));return;}
+  if(ui.newLink){
+    const box=h('input',{class:'linkbox',type:'text',readonly:true,id:'new-link','aria-label':'Nový osobní odkaz'});
+    box.value=ui.newLink.link;
+    box.addEventListener('focus',function(){box.select();});
+    app.appendChild(h('div',{class:'card'},
+      h('h2',null,'Nový osobní odkaz: '+ui.newLink.name),
+      h('p',{class:'note warn'},'Odkaz se zobrazí jen teď. Pošlete jej pouze tomuto účtu; kdo odkaz má, jedná jeho jménem. Dříve vydaný odkaz přestal platit.'),
+      box,
+      ui.newLink.self?h('p',{class:'hint'},'Vyměnil(a) jste svůj vlastní odkaz. Tento prohlížeč už používá nový.'):null,
+      h('div',{class:'row'},copyBtn('Kopírovat odkaz',function(){return ui.newLink.link;}),
+        h('button',{class:'btn',type:'button',onclick:function(){ui.newLink=null;render();}},'Hotovo, skrýt'))));
+  }
+  const sMeeting=h('input',{type:'date',id:'s-meeting',value:state.nextMeeting||''});
+  const saveM=h('button',{class:'btn primary',type:'submit'},'Uložit datum');
+  const formM=h('form',{novalidate:true},
+    h('div',{class:'field'},h('label',{for:'s-meeting'},'Datum nejbližšího zasedání výboru'),
+      h('p',{class:'hint'},'Aplikace upozorní navrhovatele, pokud lhůta končí až po tomto datu. Prázdné pole upozornění vypne.'),h('div',{class:'two'},sMeeting)),
+    h('div',{class:'row'},saveM));
+  formM.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    const v=sMeeting.value||'';
+    act(saveM,async function(){await rpc('pr_admin_set_meeting',{p_token:token,p_date:v});flash('Datum zasedání je uloženo.');});
+  });
+  app.appendChild(h('div',{class:'card'},h('h2',null,'Zasedání výboru'),formM));
+
+  const rows=(state.accounts||[]).map(function(a){
+    const cell=h('td',null);
+    if(ui.ask&&ui.ask.id===a.id){
+      const yes=h('button',{class:'btn primary small',type:'button'},ui.ask.kind==='reset'?'Ano, vydat nový':'Ano, zrušit');
+      const kind=ui.ask.kind;
+      yes.addEventListener('click',function(){
+        act(yes,async function(){
+          ui.ask=null;
+          if(kind==='reset'){
+            const r=await rpc('pr_admin_reset_link',{p_token:token,p_member:a.id});
+            const self=a.id===state.me.id;
+            if(self)storeToken(r.token);
+            ui.newLink={name:a.name,link:linkFor(r.token),self:self};
+          }else{
+            await rpc('pr_admin_revoke_link',{p_token:token,p_member:a.id});
+            flash('Odkaz účtu '+a.name+' byl zrušen.');
+          }
+        });
+      });
+      cell.appendChild(h('div',{class:'row'},
+        h('span',{class:'hint'},kind==='reset'?(a.hasLink?'Dosavadní odkaz přestane platit.':'Vydat osobní odkaz?'):'Účet se už nepřihlásí.'),
+        yes,h('button',{class:'btn small',type:'button',onclick:function(){ui.ask=null;render();}},'Zpět')));
+    }else{
+      cell.appendChild(h('div',{class:'row'},
+        h('button',{class:'btn small',type:'button',onclick:function(){ui.ask={id:a.id,kind:'reset'};render();}},a.hasLink?'Vydat nový odkaz':'Vydat odkaz'),
+        a.hasLink&&a.id!==state.me.id?h('button',{class:'btn small',type:'button',onclick:function(){ui.ask={id:a.id,kind:'revoke'};render();}},'Zrušit odkaz'):null));
+    }
+    return h('tr',null,
+      h('td',null,a.name,h('span',{class:'sub'},(a.kind==='observer'?'jen nahlížení':a.role)+(a.isAdmin?' · správce':''))),
+      h('td',null,a.email||h('span',{class:'v-none'},'neuveden')),
+      h('td',{class:'t'},a.hasLink?'vydán '+fmtD(a.linkIssuedAt):'nevydán'),
+      cell);
+  });
+  app.appendChild(h('div',{class:'card'},
+    h('h2',null,'Osobní odkazy'),
+    h('p',{class:'hint'},'Každý účet se přihlašuje vlastním odkazem. Vydáním nového odkazu přestává platit předchozí. Kontrolní komisi vydejte odkaz pro nahlížení, až o něj požádá.'),
+    h('div',{class:'tablewrap'},h('table',null,
+      h('thead',null,h('tr',null,h('th',null,'Účet'),h('th',null,'E‑mail'),h('th',null,'Odkaz'),h('th',null,'Akce'))),
+      h('tbody',null,rows))),
+    h('p',{class:'hint'},'Složení výboru a e‑mailové adresy se ve zkušebním provozu upravují přímo v databázi.')));
+}
+
+/* ---------- přihlášení ---------- */
+function renderLogin(){
+  app.textContent='';
+  const inp=h('input',{type:'text',id:'login-link',autocomplete:'off',placeholder:'Vložte osobní odkaz'});
+  const err=h('p',{class:'err',hidden:true});
+  const btn=h('button',{class:'btn primary',type:'submit'},'Přihlásit');
+  const form=h('form',{novalidate:true},
+    h('div',{class:'field'},h('label',{for:'login-link'},'Osobní odkaz'),inp,err),
+    h('div',{class:'row'},btn));
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    const t=extractToken(inp.value);
+    if(!t){err.textContent='To není platný osobní odkaz. Vložte celý odkaz z e‑mailu.';err.hidden=false;inp.focus();return;}
+    storeToken(t);loginMsg=null;
+    btn.disabled=true;btn.textContent='Přihlašuji…';
+    refresh().then(render);
+  });
+  if(loginMsg)app.appendChild(h('p',{class:'note '+loginMsg.kind,role:'status'},loginMsg.text));
+  app.appendChild(h('div',{class:'card'},
+    h('h2',null,'Přihlášení'),
+    h('p',{class:'hint'},'Otevřete osobní odkaz, který Vám e‑mailem poslal předseda výboru. Pokud jej máte zkopírovaný, vložte jej sem.'),
+    form));
+}
+
+/* ---------- vykreslení ---------- */
+function updateChrome(){
+  const logged=!!(token&&state);
+  document.getElementById('nav').hidden=!logged;
+  document.getElementById('tabs').hidden=!logged;
+  document.getElementById('me-box').hidden=!logged;
+  if(!logged)return;
+  document.getElementById('me-name').textContent=state.me.name;
+  document.getElementById('nav-admin').hidden=!state.me.isAdmin;
+  document.getElementById('nav-new').hidden=isObserver();
+  const o=state.proposals.filter(function(p){return p.status==='open';}).length;
+  const m=state.proposals.filter(function(p){return p.status==='closed'&&!p.recordedAt;}).length;
+  document.getElementById('c-open').textContent=o?String(o):'';
+  document.getElementById('c-min').textContent=m?String(m):'';
+  document.querySelectorAll('#nav a').forEach(function(a){
+    if(a.getAttribute('data-view')===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+}
+function render(){
+  const hs=(location.hash||'').replace('#','');
+  const v=VIEWS.indexOf(hs)>=0?hs:'probihajici';
+  if(v!==view){ui.pending=null;ui.ask=null;if(v!=='sprava')ui.newLink=null;}
+  view=v;
+  updateChrome();
+  rulesEl.hidden=true;
+  if(!token){renderLogin();return;}
+  app.textContent='';
+  if(!state){
+    app.appendChild(netError?h('p',{class:'note err',role:'alert'},netError):h('p',{class:'meta'},'Načítám…'));
+    return;
+  }
+  rulesEl.hidden=view!=='pravidla';
+  if(netError)app.appendChild(h('p',{class:'note err',role:'alert'},netError+' Zobrazená data nemusí být aktuální.'));
+  let flashEl=null;
+  if(ui.flash&&Date.now()-ui.flash.at>20000)ui.flash=null;
+  if(ui.flash){
+    const el=h('p',{class:'note '+ui.flash.kind,role:'status',tabindex:'-1'},ui.flash.text);
+    app.appendChild(el);
+    if(ui.flash.fresh){ui.flash.fresh=false;flashEl=el;}
+  }
+  if(view==='probihajici')viewOpen();
+  else if(view==='uzavrena')viewClosed();
+  else if(view==='do-zapisu')viewMinutes();
+  else if(view==='novy-navrh')viewNew();
+  else if(view==='sprava')viewAdmin();
+  else fillRules();
+  if(flashEl)flashEl.focus();
+}
+/* Pravidelné načítání: překresluje jen při změně dat a nikdy nepřepíše rozepsaný formulář. */
+let polling=false;
+async function poll(){
+  if(polling||!token||document.hidden)return;
+  polling=true;
+  const changed=await refresh();
+  polling=false;
+  if(!token)return;
+  const typing=view==='novy-navrh'||view==='sprava';
+  if(changed&&!typing)render();else updateChrome();
+}
+function tick(){
+  if(!state)return;
+  const t=now();let due=false;
+  document.querySelectorAll('[data-deadline]').forEach(function(el){
+    const d=Number(el.getAttribute('data-deadline'));
+    el.textContent=remaining(d,t);
+    if(d<=t)due=true;
+  });
+  if(due)poll();
+}
+window.addEventListener('hashchange',function(){
+  if(/[#&]k=/.test(location.hash||'')){readToken();state=null;lastSig='';render();refresh().then(render);return;}
+  if(ui.flash&&Date.now()-ui.flash.at>1500)ui.flash=null;
+  render();
+  poll(); /* při přechodu mezi částmi hned ověří, zda se na serveru něco nezměnilo */
+});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
+document.getElementById('logout').addEventListener('click',function(){logout('Byl(a) jste odhlášen(a). Pro další přihlášení otevřete znovu svůj osobní odkaz.','ok');});
+
+readToken();
+render();
+refresh().then(render);
+setInterval(poll,20000);
+setInterval(tick,5000);
+})();
+</script>
+</body>
+</html>
